@@ -1,0 +1,42 @@
+yaml
+
+name: CI Pipeline
+
+on:
+    push:
+        branches: [main]
+    pull requests:
+        branches: [main]
+
+jobs:
+    test-and-lint:
+        runs-on: ubuntu-latest
+
+        strategy:
+            matrix:
+                python-version: ["3.13"]
+
+        steps:
+            # Step A: download the code onto the virtual machines
+            -name: Checkout code
+            uses: actions/checkout@v4
+
+            # Step B: install python and package manager
+            -name: set up uv
+            uses: astral-sh/setup-uv@v4
+            with:
+                python-version: ${{matrix.python-version}}
+
+            # Step C: install depenancies
+            -name: Install dependancies
+            run: uv sync
+
+            # Step D: run ruff checks
+            -name: Run linter and formatter checks
+            run: |
+                uv run ruff check
+                uv run ruff format --check.
+
+            # Step D: run automated tests
+            -name: Run tests
+            run: uv run pytest
