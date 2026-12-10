@@ -1,12 +1,13 @@
-yaml
-
 name: Procurement and Supply Chain Agent CI
 
 on:
-    push:
-        branches: [main]
-    pull request:
-        branches: [main]
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
     test-and-lint:
@@ -23,13 +24,13 @@ jobs:
 
             # Step B: install python and package manager
             - name: set up uv
-              uses: astral-sh/setup-uv@v4
+              uses: astral-sh/setup-uv@v5
               with:
-                  python-version: ${{matrix.python-version}}
+                  python-version: ${{ matrix.python-version }}
 
-            # Step C: install depenancies
+            # Step C: install dependancies
             - name: Install dependancies
-              run: uv sync
+              run: uv sync --locked
 
             # Step D: run ruff checks
             - name: Run linter and formatter checks
